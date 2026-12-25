@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self'">
+<title>GlanceIsle</title>
+<link rel="stylesheet" href="style.css">
+<script src="desk.js" defer></script>
+</head>
+<body>
+<main id="desk">
+  <header class="masthead">
+    <div class="name"><span class="mark" aria-hidden="true"></span><h1>晴屿 · 副屏时钟与天气</h1></div>
+    <div class="controls">
+      <button id="city" class="city" type="button" title="切换天气城市" aria-label="切换天气城市"><span class="pin" aria-hidden="true"></span><span id="cityName">上海</span><span class="chevrons" aria-hidden="true">⇄</span></button>
+      <button id="theme" class="city" type="button"><span aria-hidden="true"></span><span id="themeName"></span></button>
+      <button id="night" class="city night" type="button" title="夜间模式与自动启动" aria-label="夜间模式与自动启动"><span aria-hidden="true">☾</span></button>
+    </div>
+  </header>
+
+  <div class="board">
+    <div class="local">
+      <section class="clock" aria-label="本机时间">
+        <div class="clock-face"><time id="time">--:--</time><span id="seconds" aria-hidden="true">--</span></div>
+        <div class="date"><time id="date"></time><span class="date-dot" aria-hidden="true"></span><span id="weekday"></span></div>
+      </section>
+
+      <section class="calendar" aria-labelledby="month">
+        <h2 id="month">月历</h2>
+        <div class="calendar-grid week" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+        <div id="days" class="calendar-grid days"></div>
+      </section>
+    </div>
+
+    <section class="weather" aria-labelledby="weatherTitle">
+      <div class="weather-heading"><h2 id="weatherTitle">当地天气</h2><span class="credit"><span id="weatherStatus"></span> · <button id="credit" type="button">Open-Meteo</button></span></div>
+      <div class="reading"><div class="temp"><span id="temp">—</span><span class="unit">°C</span></div><div class="conditions"><strong id="condition">载入中</strong><span id="feels"></span></div></div>
+      <div class="landscape" aria-hidden="true"><canvas id="land" width="224" height="102"></canvas></div>
+      <div class="forecast">
+        <div><span class="forecast-label">今日低 / 高</span><strong id="range">—</strong></div>
+        <div><span class="forecast-label">日出</span><strong id="sunrise">—</strong></div>
+        <div><span class="forecast-label">日落</span><strong id="sunset">—</strong></div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="ticker">
+    <div class="ticker-label"><span aria-hidden="true"></span><strong id="tickerSource">滚动播报</strong></div>
+    <div class="ticker-clip" id="tickerClip"></div>
+  </footer>
+
+  <dialog id="cityDialog" aria-labelledby="cityTitle">
+    <form id="cityForm">
+      <div class="dialog-head"><h2 id="cityTitle">切换天气城市</h2><button id="cancelCity" class="dismiss" type="button" aria-label="关闭">×</button></div>
+      <div class="search"><input id="cityQuery" placeholder="输入城市，例如杭州或 Tokyo" aria-label="城市名称" maxlength="100" required><button type="submit">搜索</button></div>
+      <p id="searchStatus" role="status"></p>
+      <div id="cityResults" class="city-results"></div>
+    </form>
+  </dialog>
+  <dialog id="nightDialog" aria-labelledby="nightTitle">
+    <form id="nightForm">
+      <div class="dialog-head"><h2 id="nightTitle">小屏设置</h2><button id="cancelNight" class="dismiss" type="button" aria-label="关闭">×</button></div>
+      <label class="setting-row"><span>界面语言</span><select id="language"></select></label>
+      <label class="setting-row"><span>温度单位</span><select id="unit"></select></label>
+      <label class="setting-row"><span>日期格式</span><select id="dateFormat"></select></label>
+      <label class="setting-row"><span>新闻地区</span><select id="region"></select></label>
+      <label class="setting-row"><span>登录后自动打开</span><input id="loginToggle" type="checkbox" disabled></label>
+      <p id="loginStatus" role="status" hidden></p>
+      <button id="systemLoginSettings" class="secondary" type="button" hidden>打开系统登录项设置</button>
+      <label class="setting-row"><span>定时进入夜间模式</span><input id="nightEnabled" type="checkbox"></label>
+      <div id="nightTimes" class="night-times">
+        <label>变暗 <input id="nightStart" type="time" step="60" required></label>
+        <label>恢复 <input id="nightEnd" type="time" step="60" required></label>
+      </div>
+      <label class="setting-row level"><span>夜间画面亮度</span><input id="nightLevel" type="range" min="5" max="60" step="5"><output id="nightLevelValue" for="nightLevel"></output></label>
+      <div class="setting-actions">
+        <button id="previewNight" class="secondary" type="button">预览 8 秒</button>
+        <button class="primary" type="submit">保存</button>
+      </div>
+    </form>
+  </dialog>
+</main>
+<div id="dimLayer" aria-hidden="true"></div>
+</body>
+</html>
