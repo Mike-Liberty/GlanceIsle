@@ -4,9 +4,35 @@
 
 ## First launch
 
-Use the [build instructions](../README.md#build-and-run). The app opens on the first monitor whose name contains Wokyis. It stays above other windows there. Without that name, move the window to your preferred display and resize a corner. To force a movable window, quit the app and run `open build/GlanceIsle.app --args --windowed` from the repository.
+Follow the [build instructions](../README.md#build-and-run). No display driver or monitor-specific profile is needed by GlanceIsle.
 
-The reference size is 1280 × 720 points. Other aspect ratios leave margins. The clock and month use the Mac’s local date and time, even if you follow a city in another time zone. Sunrise, sunset and weather observation times belong to that city.
+## Choose a display
+
+Click the dashboard to activate the app, then open **Display** in the Mac menu bar.
+
+- **Auto-detect small display** is the default. Exactly one qualifying secondary display gets an always-on-top dashboard. With no match or several candidates, the app opens a movable window.
+- **Windowed** keeps the dashboard movable. Drag a corner to change its size freely. To start in a window once, quit and run `open build/GlanceIsle.app --args --windowed` from the repository.
+- **Choose a monitor** by its name and logical size. GlanceIsle stores the display ID locally. If it disappears or becomes the primary display, you get a window. Reconnecting the same ID as a secondary display restores the selection. If a dock changes the ID, select the monitor again.
+
+Automatic detection considers landscape screens with a width-to-height ratio of 1.55–1.81 and either a logical size up to 1366 × 900 or a reported diagonal of 100–445 mm. The primary screen is excluded. A desktop monitor set to a low resolution can qualify. Choose Windowed if you prefer to keep it free. For a 1080p monitor that reports no physical size, select it from the menu.
+
+### Layout sizes
+
+| Reference size in macOS points | Layout |
+| --- | --- |
+| 800 × 480 | Larger labels and compact controls |
+| 1024 × 600 | Compact controls with a wider news strip |
+| 1280 × 720 | Balanced two-column dashboard |
+| 1280 × 800 | More room for the calendar and landscape |
+| 1920 × 1080 | Proportional full HD layout |
+
+| 800 × 480 · Pine | 1280 × 800 · Mist |
+| --- | --- |
+| ![Compact layout](images/800x480.png) | ![16:10 layout](images/1280x800.png) |
+
+Screenshots use sample data. Resizing and macOS scaling trigger layout updates automatically. macOS may report a smaller logical size than the panel’s native pixels. Portrait and ultrawide layouts can leave margins. For mirrored displays, switch macOS to extended desktop to use a separate dashboard.
+
+The clock and month use the Mac’s local date and time, even if you follow a city in another time zone. Sunrise, sunset and weather observation times belong to that city.
 
 ## Three controls
 
@@ -43,7 +69,7 @@ These are country or regional editions. City-level coverage varies. Each refresh
 
 ## Brightness and troubleshooting
 
-- The standard build dims the app’s picture. On Apple silicon, `DDC=1 ./build.sh` includes [m1ddc](https://github.com/waydabber/m1ddc). This optional build tries hardware brightness only on the detected Wokyis. It saves the previous brightness, attempts restoration on schedule or normal quit and falls back to software if adjustment fails. Hardware and cable support vary. If a forced quit leaves the screen dim, use the monitor controls.
+- The standard build dims the app’s picture. On Apple silicon, `DDC=1 ./build.sh` includes [m1ddc](https://github.com/waydabber/m1ddc). This optional build tries hardware brightness on the selected full-screen secondary monitor. Windowed mode uses software dimming. It saves the previous brightness, attempts restoration on schedule or normal quit and falls back to software if adjustment fails. Hardware and cable support vary. If a forced quit leaves the screen dim, use the monitor controls.
 - In **System Settings → Accessibility → Display**, turn on Reduce Motion for a still landscape and a headline change every 12 seconds. Long titles may be truncated.
 - If news or weather is missing, check the city, region, network and Mac time. A saved observation can be shown for up to a day on refresh. Close and reopen to retry. Display sleep pauses scene timers and periodic requests.
 - To update, quit, run `git pull --ff-only`, rebuild with the same options and replace the app in its original location. To uninstall, turn off login launch, quit and move the app to the Trash. Local defaults can persist.

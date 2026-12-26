@@ -8,7 +8,9 @@ Give a small second screen one job. Show the time, today’s date, the weather a
 
 **macOS 13+** · Swift, AppKit, WebKit and Core Animation · MIT · English & 简体中文
 
-GlanceIsle grew out of a Mac mini with a small Wokyis display. It fills that display when detected. On other Macs it opens a resizable 16:9 window you can drag to another screen.
+GlanceIsle automatically fills a single compact landscape side display, regardless of brand. With multiple candidates or no clear match, it opens a resizable window. Click the dashboard, then use **Display** in the Mac menu bar to choose another secondary screen. Your choice is saved.
+
+The layout adapts to **800 × 480, 1024 × 600, 1280 × 720, 1280 × 800 and 1920 × 1080**. These are reference sizes in macOS points. [Display setup and screenshots](docs/guide.md#choose-a-display)
 
 - **Time at a glance.** A 24-hour clock with seconds, a Monday-first calendar and a highlight for today.
 - **Weather you can see.** A pixel-art valley changes with the selected city’s weather and daylight. Switch between °C and °F locally.
@@ -42,6 +44,6 @@ Screenshots show real macOS app windows with sample cities, weather and fictiona
 
 Weather and geocoding by [Open-Meteo](https://open-meteo.com/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Temperatures are rounded and optionally converted. Search text and selected city coordinates go directly to the corresponding service. Regional feeds are requested directly from publishers. No analytics or developer backend.
 
-The [MIT license](LICENSE) covers the app. Weather service conditions, publishers’ rights and feed terms apply separately. Read the [sources and usage notes](docs/guide.md#sources-and-privacy) before reuse. GlanceIsle is independent of Wokyis and all data providers.
+The [MIT license](LICENSE) covers the app. Weather service conditions, publishers’ rights and feed terms apply separately. Read the [sources and usage notes](docs/guide.md#sources-and-privacy) before reuse. GlanceIsle is independent of display manufacturers and data providers.
 
 If GlanceIsle earns a place on your desk, a star helps other small-screen owners find it. [Report an issue](https://github.com/Mike-Liberty/GlanceIsle/issues) with your display’s logical resolution and macOS version.

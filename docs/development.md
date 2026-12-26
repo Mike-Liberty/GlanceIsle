@@ -2,6 +2,7 @@
 
 ## Keep the desk quiet
 
+- `Sources/Display.swift` resolves secondary displays by size and saved UUID. Reevaluate on display changes, never by polling or matching a brand. Window layout follows logical dimensions.
 - `Sources/main.swift` owns the AppKit window, local WKWebView bridge, login item and weather requests. Navigation is restricted to the bundled page. New messages should validate inputs and keep URLs fixed in Swift.
 - `Sources/Settings.swift` is the region and preference registry. Extend it and the selectors in `Web/desk.js` together. Use country codes from the chosen geocoding result. Keep the unknown-country fallback.
 - `Sources/News.swift` parses RSS title, date and section. The parser rejects responses over 512 KiB after download, ignores external entities and limits items. Switching edition cancels previous tasks and discards late responses. Raw HTML never enters the page. Core Animation moves the rendered text. Check contrast in each theme.
@@ -12,6 +13,8 @@
 
 ```sh
 ./test.sh
+# With a logged-in macOS window server, run 48 offline WebKit layout checks
+./test.sh --layout
 ./build.sh
 codesign --verify --strict --deep build/GlanceIsle.app
 # Optional, contacts all publishers

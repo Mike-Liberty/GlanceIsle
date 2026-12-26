@@ -27,8 +27,15 @@ const number = value => Math.round(unit === 'F' ? value * 1.8 + 32 : value);
 const degrees = (value) => Number.isFinite(value) ? number(value) + '°' : '—';
 
 function resize() {
+  if (!innerWidth || !innerHeight) return;
+  // Keep text proportions intact. Share surplus height between the two columns.
   const scale = Math.min(innerWidth / 1280, innerHeight / 720);
-  get('desk').style.setProperty('--scale', scale);
+  const height = Math.min(820, innerHeight / scale);
+  const desk = get('desk');
+  desk.style.width = Math.min(1300, innerWidth / scale) + 'px';
+  desk.style.height = height + 'px';
+  desk.style.setProperty('--extra', (height - 720) + 'px');
+  desk.style.setProperty('--scale', scale);
   sendStripLayout();
 }
 addEventListener('resize', resize);
@@ -420,7 +427,7 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && !cityDialog.open && !nightDialog.open) send('quit');
 });
 
-window.wokyis = {
+window.glanceIsle = {
   receive(message) {
     switch (message.type) {
       case 'options':

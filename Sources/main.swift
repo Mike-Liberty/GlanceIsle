@@ -67,13 +67,16 @@ private final class Desk: NSObject, NSApplicationDelegate, WKScriptMessageHandle
     private lazy var schedule = preferences.dictionary(forKey: "nightSchedule").flatMap(NightSchedule.init) ?? NightSchedule()
     private let backlight = Backlight()
     private var displayUUID: String?
+    private var forceWindow = CommandLine.arguments.contains("--windowed")
+    private var displayChoice: String {
+        forceWindow ? "window" : preferences.string(forKey: "displayChoice") ?? "auto"
+    }
     private var dimmingRequest: DimmingRequest?
     private var dimmingGeneration = UUID()
     private var preview: (level: Int, until: Date)?
     private var softwareOpacity = 0.0
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        setupMenu()
         let configuration = WKWebViewConfiguration()
         configuration.userContentController.add(self, name: "desk")
         web = WKWebView(frame: .zero, configuration: configuration)
@@ -132,44 +135,79 @@ private final class Desk: NSObject, NSApplicationDelegate, WKScriptMessageHandle
         actions.addItem(.separator())
         actions.addItem(withTitle: zh ? "隐藏晴屿" : "Hide GlanceIsle", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
         actions.addItem(.separator())
-        actions.addItem(withTitle: "退出小屏气象台", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        actions.addItem(withTitle: zh ? "退出晴屿" : "Quit GlanceIsle", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         root.submenu = actions
         menu.addItem(root)
+        let displayItem = NSMenuItem(title: zh ? "显示器" : "Display", action: nil, keyEquivalent: "")
+        let displayMenu = NSMenu(title: displayItem.title)
+        func add(_ title: String, _ choice: String) {
+            let item = NSMenuItem(title: title, action: #selector(selectDisplay(_:)), keyEquivalent: "")
+            item.representedObject = choice
+            item.target = self
+            item.state = displayChoice == choice ? .on : .off
+            displayMenu.addItem(item)
+        }
+        add(zh ? "自动识别小副屏" : "Auto-detect small display", "auto")
+        add(zh ? "窗口模式" : "Windowed", "window")
+        let attached = Display.connected()
+        let secondary = attached.filter { !$0.info.primary }
+        if !secondary.isEmpty { displayMenu.addItem(.separator()) }
+        for (i, pair) in secondary.enumerated() {
+            let info = pair.info
+            let name = pair.screen.localizedName
+            add("\(i + 1) · \(name)  (\(info.width) × \(info.height))", info.id)
+        }
+        displayItem.submenu = displayMenu
+        menu.addItem(displayItem)
         NSApp.mainMenu = menu
     }
 
+    @objc private func selectDisplay(_ sender: NSMenuItem) {
+        guard let choice = sender.representedObject as? String else { return }
+        forceWindow = false
+        preferences.set(choice, forKey: "displayChoice")
+        reposition()
+    }
+
     @objc private func reposition() {
-        let screens = NSScreen.screens
-        if !CommandLine.arguments.contains("--windowed"), let display = screens.first(where: { $0.localizedName.localizedCaseInsensitiveContains("Wokyis") }) {
-            if let number = display.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber,
-               let uuid = CGDisplayCreateUUIDFromDisplayID(number.uint32Value)?.takeRetainedValue() {
-                displayUUID = CFUUIDCreateString(nil, uuid) as String
-            } else {
-                displayUUID = nil
-            }
+        let connected = Display.connected()
+        let target = Display.target(connected.map(\.info), choice: displayChoice)
+        let previous = displayUUID
+        if let previous, previous != target {
+            // Restore the old monitor before applying the schedule to another.
+            backlight.apply(DimmingRequest(display: previous, level: nil)) { _ in }
+        }
+        displayUUID = target
+        if let target, let display = connected.first(where: { $0.info.id == target })?.screen {
+            window.contentMinSize = .zero
             window.styleMask = [.borderless]
             window.level = NSWindow.Level(rawValue: NSWindow.Level.statusBar.rawValue + 1)
             window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
             window.hasShadow = false
             window.isMovable = false
             window.setFrame(display.frame, display: true)
-            window.orderFrontRegardless()
-            log.info("Wokyis screen: \(NSStringFromRect(display.frame), privacy: .public). Window: \(NSStringFromRect(self.window.frame), privacy: .public)")
-        } else if let display = NSScreen.main ?? screens.first {
-            displayUUID = nil
+            if !NSApp.isHidden { window.orderFrontRegardless() }
+        } else if let display = NSScreen.screens.first {
+            let keepFrame = window.styleMask.contains(.titled) &&
+                NSScreen.screens.contains { $0.visibleFrame.intersection(window.frame).width > 160 &&
+                    $0.visibleFrame.contains(CGPoint(x: window.frame.midX, y: window.frame.maxY - 12)) }
             window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
             window.level = .normal
             window.collectionBehavior = [.managed]
             window.hasShadow = true
             window.isMovable = true
-            window.contentAspectRatio = NSSize(width: 16, height: 9)
-            let area = display.visibleFrame
-            let width = min(960, area.width - 40, (area.height - 75) * 16 / 9)
-            let size = NSSize(width: width, height: width * 9 / 16)
-            let content = NSRect(x: area.midX - size.width / 2, y: area.midY - size.height / 2, width: size.width, height: size.height)
-            window.setFrame(window.frameRect(forContentRect: content), display: true)
-            window.orderFront(nil)
+            window.contentMinSize = NSSize(width: 480, height: 270)
+            if !keepFrame {
+                let area = display.visibleFrame
+                let width = min(960, area.width - 40, (area.height - 75) * 16 / 9)
+                let size = NSSize(width: width, height: width * 9 / 16)
+                let content = NSRect(x: area.midX - size.width / 2, y: area.midY - size.height / 2,
+                                     width: size.width, height: size.height)
+                window.setFrame(window.frameRect(forContentRect: content), display: true)
+            }
+            if !NSApp.isHidden && !window.isMiniaturized { window.orderFront(nil) }
         }
+        setupMenu()
         updateNight()
     }
 
@@ -391,7 +429,7 @@ private final class Desk: NSObject, NSApplicationDelegate, WKScriptMessageHandle
     private func send(_ message: [String: Any]) {
         guard ready, let data = try? JSONSerialization.data(withJSONObject: message),
               let json = String(data: data, encoding: .utf8) else { return }
-        web.evaluateJavaScript("window.wokyis.receive(\(json))") { _, error in
+        web.evaluateJavaScript("window.glanceIsle.receive(\(json))") { _, error in
             if let error { log.error("Dashboard render error: \(error.localizedDescription, privacy: .public)") }
         }
     }

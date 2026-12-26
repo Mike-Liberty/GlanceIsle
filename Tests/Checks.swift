@@ -3,6 +3,23 @@ import Foundation
 @main
 struct Checks {
     static func main() {
+        let main = Display(id: "main", width: 1280, height: 720, diagonalMM: 305, primary: true)
+        let large = Display(id: "large", width: 1920, height: 1080, diagonalMM: 610, primary: false)
+        let portable = Display(id: "portable", width: 1920, height: 1080, diagonalMM: 395, primary: false)
+        precondition(Display.target([main], choice: "auto") == nil)
+        precondition(Display.target([main, large], choice: "auto") == nil)
+        precondition(Display.target([main, large], choice: "large") == "large")
+        precondition(Display.target([main, large], choice: "main") == nil)
+        precondition(Display.target([main, portable], choice: "auto") == "portable")
+        for (w, h) in [(800,480), (1024,600), (1280,720), (1280,800)] {
+            let small = Display(id: "aux", width: w, height: h, diagonalMM: 0, primary: false)
+            precondition(Display.target([main, large, small], choice: "auto") == "aux")
+            precondition(Display.target([main, small, portable], choice: "auto") == nil)
+            precondition(Display.target([main, small, portable], choice: "aux") == "aux")
+            precondition(Display.target([main, small], choice: "window") == nil)
+            precondition(Display.target([main, small], choice: "large") == nil)
+            precondition(Display.target([main, small, small], choice: "aux") == nil)
+        }
         let at = Date(timeIntervalSince1970: 1_800_000_000)
         func item(_ text: String, _ offset: Int, _ world: Bool = false) -> Headline {
             Headline(title: text, date: at.addingTimeInterval(Double(offset)), international: world)

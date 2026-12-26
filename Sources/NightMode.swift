@@ -74,7 +74,7 @@ final class Backlight {
             guard change(to: baseline, display: request.display) else { return false }
             saved.removeValue(forKey: request.display)
             defaults.set(saved, forKey: savedValuesKey)
-            log.info("Restored Wokyis backlight to \(baseline, privacy: .public)")
+            log.info("Restored display backlight to \(baseline, privacy: .public)")
             return true
         }
 
@@ -92,7 +92,7 @@ final class Backlight {
             _ = adjust(DimmingRequest(display: request.display, level: nil))
             return false
         }
-        log.info("Set Wokyis backlight to \(target, privacy: .public) of \(maximum, privacy: .public)")
+        log.info("Set display backlight to \(target, privacy: .public) of \(maximum, privacy: .public)")
         return true
     }
 
@@ -130,7 +130,7 @@ final class Backlight {
             guard process.terminationStatus == 0 else { return nil }
             return String(data: data, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines)
         } catch {
-            log.error("Cannot run the Wokyis backlight helper")
+            log.error("Cannot run the display backlight helper")
             return nil
         }
     }
